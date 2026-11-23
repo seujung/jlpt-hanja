@@ -240,7 +240,7 @@ async function main() {
     assert(/1 \/ 2/.test(await page.textContent(".qpos")), "two review questions");
     await idkNext(page); await idkNext(page);
     await page.waitForSelector(".card.q");
-    assert(/재출제/.test(await page.textContent(".qpos")), "repeat header");
+    assert(/오답 노트 · 남은 2개/.test(await page.textContent(".qpos")), "wrong note header: " + await page.textContent(".qpos"));
     const ANS = { "一": ["한 일", "훈독 ひと · 음독 いち"], "二": ["두 이", "훈독 ふた · 음독 に"] };
     for (let i = 0; i < 2; i++) {
       const ch = (await page.textContent(".card.q .big")).trim();
@@ -270,6 +270,45 @@ async function main() {
     await page.reload();
     await page.waitForSelector("#dayNav button");
     assert((await ls("hz_start")) === ymd(now), "hz_start seeded to today");
+    assert(!errors.length, errors.join("; "));
+    await ctx.close();
+  });
+
+  await scenario("O", async () => {
+    // 오답 노트: 한 번 더 틀린 항목이 맞힐 때까지 다시 나오고, 결과에 시도 횟수가 표시된다
+    const { ctx, page, errors, ls } = await open({
+      hz_target: "N5", hz_exam: ymd(now + 30 * DAY), hz_srs_migrated: 1,
+      hz_srs: { "h:0001": { b: 3, due: 0, n: 0 }, "h:0002": { b: 3, due: 0, n: 0 } },
+      hz_new_today: { day: ymd(now), n: 999 }
+    });
+    await page.click('[data-view="today"]');
+    await page.waitForSelector(".card.q");
+    assert(/1 \/ 2/.test(await page.textContent(".qpos")), "two review questions");
+    const ANS = { "一": ["한 일", "훈독 ひと · 음독 いち"], "二": ["두 이", "훈독 ふた · 음독 に"] };
+    const KEY = { "一": "h:0001", "二": "h:0002" };
+    const answer = async ch => {
+      for (const a of ANS[ch]) await page.locator(`.opt[data-v="${a}"]`).click();
+      await page.click(".qfoot .btn.pri");
+    };
+    // 복습 순서는 섞이므로 첫 문항은 포기하고, 둘째 문항은 정답을 고른다
+    const bad = (await page.textContent(".card.q .big")).trim();
+    await idkNext(page);
+    const good = (await page.textContent(".card.q .big")).trim();
+    await answer(good);
+    await page.waitForSelector(".card.q");
+    assert(/오답 노트 · 남은 1개/.test(await page.textContent(".qpos")), "wrong note header: " + await page.textContent(".qpos"));
+    assert(/맞힐 때까지/.test(await page.textContent(".card.q")), "guide text");
+    // 오답 노트에서 한 번 더 틀리면 같은 항목이 다시 나온다
+    assert((await page.textContent(".card.q .big")).trim() === bad, "wrong-note item is the missed one");
+    await idkNext(page);
+    await page.waitForSelector(".card.q");
+    assert((await page.textContent(".card.q .big")).trim() === bad, "same item asked again");
+    assert(/남은 1개/.test(await page.textContent(".qpos")), "queue length stays 1");
+    await answer(bad);
+    assert(/오답 노트 1개를 모두 맞혔습니다\(2회\)/.test(await page.textContent("#app")), "result note");
+    const srs = await ls("hz_srs");
+    assert(srs[KEY[bad]].b === 2, "wrong then right → box 2: " + JSON.stringify(srs[KEY[bad]]));
+    assert(srs[KEY[good]].b === 4, "right in main round → box 4");
     assert(!errors.length, errors.join("; "));
     await ctx.close();
   });
