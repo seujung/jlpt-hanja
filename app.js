@@ -1450,21 +1450,27 @@
     const main = [...sess.review.map(k => ({ k, isNew: false })), ...sess.fresh.map(k => ({ k, isNew: true }))]
       .map(x => { const q = questionFor(x.k); return q && { q, isNew: x.isNew }; }).filter(Boolean);
     const repeats = [], res = [];
-    let i = 0, phase = "main";
+    let i = 0, phase = "main", retryN = 0, wrongN = 0, guideShown = false;
     const list = () => phase === "main" ? main : repeats;
     function draw() {
       const cur = list()[i];
+      const showGuide = phase === "repeat" && !guideShown;
+      if (showGuide) guideShown = true;
       questionCard(host, cur.q, {
-        head: phase === "main" ? `오늘 학습 · ${i + 1} / ${main.length}${cur.isNew ? " · 새 항목" : ""}` : `재출제 · ${i + 1} / ${repeats.length}`,
+        head: phase === "main" ? `오늘 학습 · ${i + 1} / ${main.length}${cur.isNew ? " · 새 항목" : ""}` : `오답 노트 · 남은 ${list().length - i}개`,
+        guide: showGuide ? "틀린 항목입니다. 맞힐 때까지 계속 다시 나옵니다." : undefined,
         onBack: () => go("home"), backLabel: "← 개요", progress: i / list().length, dontKnow: true,
         tag: cur.isNew ? "NEW" : "",
         onAnswer: (ok, picks) => {
           trackPicks(picks);
-          if (phase === "repeat") srsAnswer(cur.q.key, ok, { repeat: true });
-          else {
+          if (phase === "repeat") {
+            retryN++;
+            srsAnswer(cur.q.key, ok, { repeat: true });
+            if (!ok) repeats.push({ q: questionFor(cur.q.key) || cur.q, isNew: false });
+          } else {
             res.push({ q: cur.q, ok, picks });
             if (cur.isNew) { srsFirstLook(cur.q.key, ok); bumpNewToday(); } else srsAnswer(cur.q.key, ok);
-            if (!ok) repeats.push({ q: questionFor(cur.q.key) || cur.q, isNew: false });
+            if (!ok) { wrongN++; repeats.push({ q: questionFor(cur.q.key) || cur.q, isNew: false }); }
           }
           refreshSidebar();
         },
@@ -1479,8 +1485,9 @@
     }
     function finish() {
       const more = todayPlan(), left = more.due.length + more.fresh.length;
+      const wnote = wrongN ? `오답 노트 ${wrongN}개를 모두 맞혔습니다(${retryN}회). ` : "";
       sessionResult(host, res, [], {
-        note: (left ? `오늘 남은 학습 ${left}개.` : "오늘 학습 완료 🎉") +
+        note: wnote + (left ? `오늘 남은 학습 ${left}개.` : "오늘 학습 완료 🎉") +
           " 맞힌 항목은 다음 복습까지 간격이 늘어납니다(10분 → 1일 → 3일 → 7일 → 14일 → 30일 → 60일). 처음 보고 맞힌 항목은 7일 뒤에 한 번 더 확인합니다.",
         buttons: left ? [[`계속하기 (${left})`, "pri", () => go("today")], ["개요", "ghost", () => go("home")]] : [["개요", "pri", () => go("home")]]
       });
