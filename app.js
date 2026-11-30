@@ -6,6 +6,10 @@
   const pageTitle = document.getElementById("pageTitle");
   const topRight = document.getElementById("topRight");
   const dayNav = document.getElementById("dayNav");
+  const topNav = document.getElementById("topNav");
+  const shellEl = document.getElementById("shell");
+  const sideToggle = document.getElementById("sideToggle");
+  const daySearch = document.getElementById("daySearch");
   const voiceSelect = document.getElementById("voiceSelect");
 
   /* ---------- storage ---------- */
@@ -640,15 +644,25 @@
     return (DAY_PROGRESS[day] = { done: Srs.countDone(keys, srs), total: keys.length });
   }
   function renderSidebar() {
+    if (topNav) {
+      topNav.innerHTML = "";
+      const homeBtn = el("button");
+      homeBtn.dataset.view = "home";
+      homeBtn.innerHTML = `<span class="tl">개요</span><span class="tm"></span>`;
+      homeBtn.onclick = () => go("home");
+      topNav.appendChild(homeBtn);
+      const sep = el("span", "top-sep");
+      sep.setAttribute("aria-hidden", "true");
+      topNav.appendChild(sep);
+      [["today", "오늘 학습"], ["review", "오늘의 복습"], ["mock", "모의 시험"]].forEach(([v, label]) => {
+        const btn = el("button");
+        btn.dataset.view = v;
+        btn.innerHTML = `<span class="tl">${label}</span><span class="tm"></span>`;
+        btn.onclick = () => go(v);
+        topNav.appendChild(btn);
+      });
+    }
     dayNav.innerHTML = "";
-    dayNav.appendChild(el("span", "nav-label", "JLPT 실전"));
-    [["today", "📅", "오늘 학습"], ["review", "📝", "오늘의 복습"], ["mock", "⏱", "모의 시험"]].forEach(([v, ic, label]) => {
-      const btn = el("button");
-      btn.dataset.view = v;
-      btn.innerHTML = `<span class="dn">${ic}</span><span class="dc">${label}</span><span class="dm"></span>`;
-      btn.onclick = () => go(v);
-      dayNav.appendChild(btn);
-    });
     MANDANG.forEach(([a, b, name, sub]) => {
       dayNav.appendChild(el("span", "nav-label", `${esc(name)} · ${esc(sub)}`));
       DATA.filter(d => d.day >= a && d.day <= b).forEach(d => {
@@ -659,14 +673,35 @@
         dayNav.appendChild(btn);
       });
     });
+    if (daySearch && daySearch.value) filterDays(daySearch.value);
     refreshSidebar();
   }
-  function refreshSidebar() {
-    dayNav.querySelectorAll("button[data-view]").forEach(b => {
-      b.classList.toggle("on", b.dataset.view === curView);
-      if (b.dataset.view === "review") { const n = srsDue().length; b.querySelector(".dm").innerHTML = n ? `<span class="num due">${n}</span>` : ""; }
-      if (b.dataset.view === "today") { const p = todayPlan(), n = p.due.length + p.fresh.length; b.querySelector(".dm").innerHTML = n ? `<span class="num due">${n}</span>` : ""; }
+  function filterDays(q) {
+    const term = q.trim().toLowerCase();
+    dayNav.querySelectorAll("button[data-day]").forEach(b => {
+      const txt = `${pad2(+b.dataset.day)} ${b.dataset.day} ${b.title || ""}`.toLowerCase();
+      b.hidden = !!term && !txt.includes(term);
     });
+    let curLabel = null, hasVisible = false;
+    [...dayNav.children].forEach(node => {
+      if (node.classList.contains("nav-label")) {
+        if (curLabel) curLabel.hidden = !!term && !hasVisible;
+        curLabel = node;
+        hasVisible = false;
+      } else if (node.matches("button[data-day]") && !node.hidden) {
+        hasVisible = true;
+      }
+    });
+    if (curLabel) curLabel.hidden = !!term && !hasVisible;
+  }
+  function refreshSidebar() {
+    if (topNav) {
+      topNav.querySelectorAll("button[data-view]").forEach(b => {
+        b.classList.toggle("on", b.dataset.view === curView);
+        if (b.dataset.view === "review") { const n = srsDue().length; b.querySelector(".tm").innerHTML = n ? `<span class="num due">${n}</span>` : ""; }
+        if (b.dataset.view === "today") { const p = todayPlan(), n = p.due.length + p.fresh.length; b.querySelector(".tm").innerHTML = n ? `<span class="num due">${n}</span>` : ""; }
+      });
+    }
     dayNav.querySelectorAll("button[data-day]").forEach(b => {
       const day = +b.dataset.day, s = dayStatus(dayOf(day));
       b.classList.toggle("on", day === curDay);
@@ -1707,6 +1742,15 @@
   const brand = document.getElementById("brand");
   brand.onclick = () => go("home");
   brand.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go("home"); } };
+  if (sideToggle && shellEl) {
+    sideToggle.onclick = () => {
+      const collapsed = shellEl.classList.toggle("side-collapsed");
+      sideToggle.setAttribute("aria-expanded", String(!collapsed));
+    };
+  }
+  if (daySearch) {
+    daySearch.oninput = () => filterDays(daySearch.value);
+  }
   const impFile = document.getElementById("impFile");
   document.getElementById("expBtn").onclick = exportProgress;
   document.getElementById("impBtn").onclick = () => impFile.click();
