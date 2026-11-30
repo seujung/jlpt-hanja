@@ -28,7 +28,7 @@
       quiz: quizBest, toripa,
       toripaLevels: LS.get("hz_toripa_levels", null), quizLevels: LS.get("hz_quiz_levels", null),
       voice: LS.get("hz_voice_name", null), toripaRandom: LS.get("hz_toripa_random", null),
-      target: LS.get("hz_target", null), exam: LS.get("hz_exam", null), start: LS.get("hz_start", null),
+      target: LS.get("hz_target", null), goalDate: LS.get("hz_goal_date", null), start: LS.get("hz_start", null),
       srs: LS.get("hz_srs", {}), traps: LS.get("hz_traps", {}), mock: LS.get("hz_mock", [])
     };
     // 공유 시트를 사용자 동작 안에서 열어야 하므로 이 앞에서 await 하지 않습니다.
@@ -68,7 +68,8 @@
         if (p.voice) LS.set("hz_voice_name", p.voice);
         if (typeof p.toripaRandom === "boolean") setTpRandom(p.toripaRandom);
         if (ALL_LEVELS.includes(p.target)) LS.set("hz_target", p.target);
-        if (typeof p.exam === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.exam)) LS.set("hz_exam", p.exam);
+        const gd = p.goalDate || p.exam;
+        if (typeof gd === "string" && /^\d{4}-\d{2}-\d{2}$/.test(gd)) LS.set("hz_goal_date", gd);
         // 시작일: 불러온 값이 더 이르면 그 값을 씁니다(학습을 일찍 시작한 기기 기준).
         if (window.SrsCore.isDayKey(p.start)) {
           const cur = LS.get("hz_start", null);
@@ -347,7 +348,7 @@
     return { ...base, section: "漢字読み", type: "漢字読み · 읽기", promptBig: e.w, promptJpSmall: [...e.w].length > 3, promptSub: "이 단어의 읽기로 알맞은 것은?", correct: e.r, options: shuffle([e.r, ...opts]), tags };
   }
 
-  /* ---------- 목표 레벨 · 시험일 ---------- */
+  /* ---------- 목표 레벨 · 목표 완료일 ---------- */
   const targetLevel = () => { const l = LS.get("hz_target", "N2"); return ALL_LEVELS.includes(l) ? l : "N2"; };
   const levelsUpTo = l => ALL_LEVELS.slice(0, ALL_LEVELS.indexOf(l) + 1);
   function setTarget(l) {
@@ -356,17 +357,15 @@
     LS.set("hz_quiz_levels", levelsUpTo(l));
   }
   const TARGET_DAYS = { N5: 6, N4: 6, N3: 18, N2: 18, N1: 30 };   // 목표 레벨이 다루는 마지막 일차
+  const DEFAULT_GOAL_DAYS = 90;
   const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   const today0 = () => { const n = new Date(); n.setHours(0, 0, 0, 0); return n; };
-  function nextExamDate() {   // JLPT: 7월·12월 첫째 일요일
-    const now = today0();
-    for (let y = now.getFullYear(); y < now.getFullYear() + 2; y++) for (const m of [6, 11]) {
-      const d = new Date(y, m, 1); d.setDate(1 + (7 - d.getDay()) % 7);
-      if (d >= now) return ymd(d);
-    }
-    return ymd(now);
+  function defaultGoalDate() {
+    const d = today0();
+    d.setDate(d.getDate() + DEFAULT_GOAL_DAYS);
+    return ymd(d);
   }
-  const examDate = () => LS.get("hz_exam", null) || nextExamDate();
+  const goalDate = () => LS.get("hz_goal_date", null) || LS.get("hz_exam", null) || defaultGoalDate();
   const daysUntil = s => { const [y, m, d] = s.split("-").map(Number); return Math.round((new Date(y, m - 1, d) - today0()) / 864e5); };
 
   /* ---------- 복습 큐 (SRS) · 함정 통계 ---------- */
@@ -1275,9 +1274,9 @@
     return list.map(([k, v]) => `<span class="badge c1 num">${esc(TRAP_LABEL[k] || k)} ${v}</span>`).join("");
   }
   function planCard() {
-    const tgt = targetLevel(), ex = examDate(), dl = daysUntil(ex);
+    const tgt = targetLevel(), gd = goalDate(), dl = daysUntil(gd);
     const card = el("div", "card plan");
-    card.appendChild(el("h2", null, `JLPT 시험 준비 <span class="small-note">목표 레벨과 시험일 기준 학습 계획</span>`));
+    card.appendChild(el("h2", null, `JLPT 학습 계획 <span class="small-note">목표 레벨과 목표 완료일 기준</span>`));
 
     const set = el("div", "plan-set");
     const seg = el("div", "seg sub");
@@ -1286,24 +1285,34 @@
       b.onclick = () => { if (l !== tgt) { setTarget(l); go("home"); } };
       seg.appendChild(b);
     });
-    const inp = el("input", "date-in num"); inp.type = "date"; inp.value = ex;
-    inp.onchange = () => { if (inp.value) { LS.set("hz_exam", inp.value); go("home"); } };
-    set.append(el("span", "lv-label", "목표 레벨"), seg, el("span", "lv-label", "시험일"), inp);
+    const inp = el("input", "date-in num");
+    inp.type = "date";
+    inp.id = "goalDateInput";
+    inp.setAttribute("aria-label", "목표 완료일");
+    inp.value = gd;
+    inp.onchange = () => {
+      if (inp.value) {
+        LS.set("hz_goal_date", inp.value);
+        LS.del("hz_exam");
+        go("home");
+      }
+    };
+    set.append(el("span", "lv-label", "목표 레벨"), seg, el("span", "lv-label", "목표 완료일"), inp);
     card.appendChild(set);
-    card.appendChild(el("p", "cap", `목표 레벨을 바꾸면 토리파·퀴즈 레벨 필터가 ${tgt === "N5" ? "N5" : "N5~목표 레벨"}로 맞춰집니다. 시험일 기본값은 다음 JLPT 시험일(7월·12월 첫째 일요일)입니다.`));
+    card.appendChild(el("p", "cap", `목표 레벨을 바꾸면 토리파·퀴즈 레벨 필터가 ${tgt === "N5" ? "N5" : "N5~목표 레벨"}로 맞춰집니다. 목표 완료일을 입력하면 그 일정에 맞춰 하루 새 항목 수를 계산합니다.`));
 
     const lastDay = TARGET_DAYS[tgt];
     const pl = todayPlan();
     let msg;
-    if (dl < 0) msg = "시험일이 지났습니다. 다음 시험일을 입력하세요.";
+    if (dl < 0) msg = "목표 완료일이 지났습니다. 새 목표 완료일을 입력하세요.";
     else if (!pl.remaining) msg = "학습 범위의 모든 항목을 한 번 이상 봤습니다. 복습과 모의 시험에 집중하세요.";
-    else if (pl.overCap) msg = `이 속도로는 시험일까지 범위를 다 보지 못합니다. 목표 레벨이나 시험일을 조정하세요. (필요: 하루 ${pl.raw}개, 상한 ${pl.cap}개)`;
-    else msg = `하루 새 항목 ${pl.m}개씩 보면 학습 범위의 남은 ${pl.remaining}개를 시험 전 복습 기간 전에 모두 봅니다.`;
+    else if (pl.overCap) msg = `이 속도로는 목표 완료일까지 범위를 다 보지 못합니다. 목표 레벨, 목표 완료일, 하루 새 항목 상한을 조정하세요. (필요: 하루 ${pl.raw}개, 상한 ${pl.cap}개)`;
+    else msg = `하루 새 항목 ${pl.m}개씩 보면 학습 범위의 남은 ${pl.remaining}개를 목표 완료일까지 모두 봅니다.`;
     if (pl.due.length > Srs.DUE_BLOCK) msg += ` 복습이 ${pl.due.length}개 밀려 있어 오늘은 새 항목을 내지 않습니다.`;
     const lastMock = mockHist.filter(h => h.lvl === tgt).slice(-1)[0];
     const tiles = el("div", "tiles");
     const tile = (lb, v, lg) => { const t = el("div", "tile"); t.innerHTML = `<div class="lb">${lb}</div><div class="v num">${v}</div>` + (lg ? `<div class="lg">${lg}</div>` : ""); tiles.appendChild(t); };
-    tile("시험까지", dl > 0 ? `D-${dl}` : dl === 0 ? "D-day" : "종료", fmtDate(new Date(ex + "T00:00")));
+    tile("목표 완료일까지", dl > 0 ? `D-${dl}` : dl === 0 ? "D-day" : "종료", fmtDate(new Date(gd + "T00:00")));
     // 학습 일정: 달력 경과일 / 전체 학습일. 전체 학습일은 하루 새 항목 수를 계산하는 값과 같습니다.
     const totalDays = studyDaysLeft(), startDay = LS.get("hz_start", null);
     const elapsed = Srs.elapsedDays(startDay, Date.now(), totalDays);
@@ -1391,11 +1400,10 @@
   }
 
   /* ---------- 오늘 학습: 복습 + 새 항목 ---------- */
-  // 시험일까지 남은 학습일(시험 직전 복습 기간을 뺀 날 수)
+  // 목표 완료일까지 남은 학습일(오늘 포함). 완료일이 지났으면 0입니다.
   function studyDaysLeft() {
-    const dl = daysUntil(examDate());
-    const buffer = dl > 0 ? Math.min(dl, Math.max(7, Math.round(dl * 0.25))) : 0;
-    return dl - buffer;
+    const dl = daysUntil(goalDate());
+    return dl >= 0 ? dl + 1 : 0;
   }
   const newCap = () => { const v = +LS.get("hz_new_cap", Srs.DEFAULT_CAP); return Number.isFinite(v) ? Math.min(Srs.CAP_MAX, Math.max(Srs.CAP_MIN, Math.round(v))) : Srs.DEFAULT_CAP; };
   // 학습 범위의 항목 키: 일차 순 → 한자 → 그 한자의 단어 → 다음 한자 (중복 단어는 처음 한 번)
@@ -1713,12 +1721,16 @@
     setToggle.textContent = open ? "⚙ 설정 닫기" : "⚙ 설정";
   };
   const capInput = document.getElementById("capInput");
+  const capApplyBtn = document.getElementById("capApplyBtn");
   capInput.value = newCap();
-  capInput.onchange = () => {
-    LS.set("hz_new_cap", Math.min(Srs.CAP_MAX, Math.max(Srs.CAP_MIN, Math.round(+capInput.value || Srs.DEFAULT_CAP))));
+  function applyCap() {
+    const clamped = Math.min(Srs.CAP_MAX, Math.max(Srs.CAP_MIN, Math.round(+capInput.value || Srs.DEFAULT_CAP)));
+    LS.set("hz_new_cap", clamped);
     capInput.value = newCap();
     if (curView === "home") go("home"); else refreshSidebar();
-  };
+  }
+  capApplyBtn.onclick = applyCap;
+  capInput.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); applyCap(); } };
   // 출처 단원 칩: 누르면 그 일차의 토리파 화면으로 이동 (모의 시험 중이면 확인)
   app.addEventListener("click", e => {
     const t = e.target.closest("[data-goday]");

@@ -189,7 +189,7 @@ async function main() {
   const idkNext = async page => { await page.click(".qpart:not(.answered) .opt.idk"); await page.click(".qfoot .btn.pri"); };
 
   await scenario("E", async () => {
-    const { ctx, page, errors, ls } = await open({ hz_target: "N5", hz_exam: ymd(now + 30 * DAY), hz_srs_migrated: 1 });
+    const { ctx, page, errors, ls } = await open({ hz_target: "N5", hz_goal_date: ymd(now + 20 * DAY), hz_srs_migrated: 1 });
     await page.click('[data-view="today"]');
     await page.waitForSelector(".card.q");
     assert(/1 \/ 20/.test(await page.textContent(".qpos")), "header 1 / 20: " + await page.textContent(".qpos"));
@@ -206,7 +206,7 @@ async function main() {
   await scenario("F", async () => {
     const srs = {};
     for (let i = 1; i <= 251; i++) srs["h:" + String(i).padStart(4, "0")] = { b: 2, due: 0, n: 0 };
-    const { ctx, page, errors, ls } = await open({ hz_target: "N5", hz_exam: ymd(now + 30 * DAY), hz_srs: srs, hz_srs_migrated: 1 });
+    const { ctx, page, errors, ls } = await open({ hz_target: "N5", hz_goal_date: ymd(now + 30 * DAY), hz_srs: srs, hz_srs_migrated: 1 });
     assert(/오늘 새 항목\s*0/.test(await page.textContent("#app")), "home shows 0 new");
     await page.click('[data-view="today"]');
     await page.waitForSelector(".card.q");
@@ -220,18 +220,21 @@ async function main() {
   });
 
   await scenario("G", async () => {
-    const { ctx, page, errors, ls } = await open({ hz_target: "N2", hz_exam: ymd(now + 20 * DAY), hz_srs_migrated: 1 });
-    assert((await page.textContent("#app")).includes("이 속도로는 시험일까지 범위를 다 보지 못합니다"), "over-cap warning");
+    const { ctx, page, errors, ls } = await open({ hz_target: "N2", hz_goal_date: ymd(now + 20 * DAY), hz_srs_migrated: 1 });
+    assert((await page.textContent("#app")).includes("이 속도로는 목표 완료일까지 범위를 다 보지 못합니다"), "over-cap warning");
     await page.fill("#capInput", "100");
     await page.dispatchEvent("#capInput", "change");
-    assert((await ls("hz_new_cap")) === 100, "cap saved");
+    assert((await ls("hz_new_cap")) === null, "cap must not save before apply button click");
+    await page.click("#capApplyBtn");
+    assert((await ls("hz_new_cap")) === 100, "cap saved after apply button click");
+    assert((await page.textContent("#app")).includes("상한 100개"), "home reflects updated cap");
     assert(!errors.length, errors.join("; "));
     await ctx.close();
   });
 
   await scenario("H", async () => {
     const { ctx, page, errors, ls } = await open({
-      hz_target: "N5", hz_exam: ymd(now + 30 * DAY), hz_srs_migrated: 1,
+      hz_target: "N5", hz_goal_date: ymd(now + 30 * DAY), hz_srs_migrated: 1,
       hz_srs: { "h:0001": { b: 3, due: 0, n: 0 }, "h:0002": { b: 3, due: 0, n: 0 } },
       hz_new_today: { day: ymd(now), n: 999 }
     });
@@ -255,16 +258,23 @@ async function main() {
   });
 
   await scenario("N", async () => {
-    // 일차 타일이 오늘 학습 완료(상자 4 이상)를 반영하고, 계획 카드가 학습 일정을 표시한다
+    // 일차 타일이 오늘 학습 완료(상자 4 이상)를 반영하고, 계획 카드가 목표 완료일과 학습 일정을 표시한다
     const { ctx, page, errors, ls } = await open({
-      hz_target: "N5", hz_exam: ymd(now + 100 * DAY), hz_srs_migrated: 1,
+      hz_target: "N5", hz_goal_date: ymd(now + 100 * DAY), hz_srs_migrated: 1,
       hz_start: ymd(now - 9 * DAY),
       hz_srs: { "h:0001": { b: 4, due: 0, n: 0 }, "h:0002": { b: 3, due: 0, n: 0 } }
     });
     const text = await page.textContent("#app");
     assert(/완료\s*1\/\d+/.test(text), "day tile shows 1 done: " + text.slice(0, 300));
+    assert(/목표 완료일까지/.test(text), "plan card has goal date tile");
     assert(/학습 일정/.test(text), "plan card has schedule tile");
     assert(/10<\s*small>\/ \d+일/.test(text.replace(/\s+/g, " ")) || /10\/ \d+일/.test(text), "day 10 of total");
+    assert(await page.isVisible("#goalDateInput"), "goalDateInput visible");
+    const newGoal = ymd(now + 50 * DAY);
+    await page.fill("#goalDateInput", newGoal);
+    await page.dispatchEvent("#goalDateInput", "change");
+    assert((await ls("hz_goal_date")) === newGoal, "hz_goal_date saved on change");
+    assert((await page.textContent("#app")).includes("D-50"), "plan recalculated for new goal date");
     // 시작일이 없으면 오늘로 저장된다
     await page.evaluate(() => localStorage.removeItem("hz_start"));
     await page.reload();
@@ -277,7 +287,7 @@ async function main() {
   await scenario("O", async () => {
     // 오답 노트: 한 번 더 틀린 항목이 맞힐 때까지 다시 나오고, 결과에 시도 횟수가 표시된다
     const { ctx, page, errors, ls } = await open({
-      hz_target: "N5", hz_exam: ymd(now + 30 * DAY), hz_srs_migrated: 1,
+      hz_target: "N5", hz_goal_date: ymd(now + 30 * DAY), hz_srs_migrated: 1,
       hz_srs: { "h:0001": { b: 3, due: 0, n: 0 }, "h:0002": { b: 3, due: 0, n: 0 } },
       hz_new_today: { day: ymd(now), n: 999 }
     });
