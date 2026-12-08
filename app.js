@@ -172,6 +172,55 @@
     return dt.toDateString() === today.toDateString() ? `오늘 ${hm}` : `${dt.getMonth() + 1}/${dt.getDate()} ${hm}`;
   };
 
+  /* ---------- inline SVG icons (UI/UX Pro Max: no emoji as structural icons) ---------- */
+  const ICONS = {
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    shuffle: '<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>',
+    arrowLeft: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+    chevronRight: '<polyline points="9 18 15 12 9 6"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+    moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+    repeat: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>'
+  };
+  function ico(name) {
+    const d = ICONS[name];
+    return d ? `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>` : "";
+  }
+
+  /* ---------- theme (light / dark) ---------- */
+  const themeToggle = document.getElementById("themeToggle");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  function applyTheme(theme) {
+    const dark = theme === "dark";
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    if (themeMeta) themeMeta.content = dark ? "#0D1117" : "#F7F8FA";
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-pressed", String(dark));
+      themeToggle.setAttribute("aria-label", dark ? "라이트 모드로 전환" : "다크 모드로 전환");
+      themeToggle.title = dark ? "라이트 모드로 전환" : "다크 모드로 전환";
+      themeToggle.innerHTML = ico(dark ? "sun" : "moon");
+    }
+  }
+  {
+    const savedTheme = LS.get("hz_theme", null);
+    const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme === "dark" || savedTheme === "light" ? savedTheme : (sysDark ? "dark" : "light"));
+    if (themeToggle) {
+      themeToggle.onclick = () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        LS.set("hz_theme", next);
+        applyTheme(next);
+      };
+    }
+  }
+
   /* ---------- JLPT 레벨 선택 (토리파·퀴즈 공용) ---------- */
   const ALL_LEVELS = ["N5", "N4", "N3", "N2", "N1"];
   const QUIZ_LEVEL_DEFAULT = ["N5", "N4", "N3", "N2"];
@@ -481,53 +530,75 @@
   }
 
   /* ---------- 공용 문제 카드 ---------- */
+  let cleanupQuestionKeys = null;
+  function clearQuestionKeys() { if (cleanupQuestionKeys) { cleanupQuestionKeys(); cleanupQuestionKeys = null; } }
   // q: {type, promptBig, promptJpSmall?, parts:[{sub, correct, options, jp, tags?}], speakAns?, reveal?, hint?}
   //    (parts 대신 promptSub/correct/options/jp/tags 단일 필드도 허용, tags: 오답 보기 → 함정 유형)
-  // o: {head, onBack, backLabel, progress, tag, guide, onAnswer(allCorrect, picks), nextLabel, onNext}
+  // o: {head, onBack, backLabel, progress, tag, isRepeat, guide, onAnswer(allCorrect, picks), nextLabel, onNext}
   function questionCard(host, q, o) {
+    clearQuestionKeys();
     const parts = q.parts || [{ sub: q.promptSub, correct: q.correct, options: q.options, jp: q.jp, tags: q.tags }];
     const picks = [];
     host.innerHTML = "";
     const wrap = el("div", "qwrap");
     const head = el("div", "qhead");
-    if (o.onBack) { const b = el("button", "btn ghost sm", o.backLabel || "← 목록"); b.onclick = o.onBack; head.appendChild(b); }
+    if (o.onBack) { const b = el("button", "btn ghost sm", o.backLabel || `${ico("arrowLeft")} 목록`); b.onclick = o.onBack; head.appendChild(b); }
     head.appendChild(el("span", "qpos num", esc(o.head || "")));
     wrap.appendChild(head);
-    if (o.progress != null) { const t = el("div", "track"); t.appendChild(el("i")).style.width = Math.round(o.progress * 100) + "%"; wrap.appendChild(t); }
+    if (o.progress != null) {
+      const pct = Math.round(o.progress * 100);
+      const t = el("div", "track");
+      t.setAttribute("role", "progressbar");
+      t.setAttribute("aria-valuemin", "0");
+      t.setAttribute("aria-valuemax", "100");
+      t.setAttribute("aria-valuenow", String(pct));
+      t.appendChild(el("i")).style.width = pct + "%";
+      wrap.appendChild(t);
+    }
 
-    const card = el("div", "card q");
-    card.appendChild(el("div", "qtype", esc(q.type) + (o.tag ? ` <span class="qtag">${esc(o.tag)}</span>` : "")));
+    const card = el("div", "card q" + (o.isRepeat ? " repeat-mode" : ""));
+    const repeatTag = o.isRepeat ? `<span class="qtag repeat">${ico("repeat")} 오답 노트</span>` : "";
+    card.appendChild(el("div", "qtype", esc(q.type) + repeatTag + (o.tag ? ` <span class="qtag">${esc(o.tag)}</span>` : "")));
     if (o.guide) card.appendChild(el("p", "cap", esc(o.guide)));
     const big = el("div", "big jp" + (q.promptJpSmall ? " md" : ""), esc(q.promptBig));
     const prompt = el("div", "prompt"); prompt.appendChild(big); card.appendChild(prompt);
 
     let done = 0, allOk = true;
     const anyJp = parts.some(p => p.jp);
+    const locked = () => anyJp && done < parts.length;
     let syncHint = () => {};
     if (q.speakAns) {
       // 읽기를 묻는 문제는 발음이 정답이므로 모두 답한 뒤에만 재생
-      const locked = () => anyJp && done < parts.length;
       big.classList.add("say"); big.setAttribute("role", "button"); big.tabIndex = 0;
-      syncHint = () => { big.classList.toggle("locked", locked()); big.title = locked() ? "답한 뒤 누르면 발음을 들려줍니다" : "누르면 발음을 들려줍니다"; };
+      const noteEl = el("span", "say-note");
+      syncHint = () => {
+        const isLocked = locked();
+        big.classList.toggle("locked", isLocked);
+        big.title = isLocked ? "답한 뒤 누르면 발음을 들려줍니다" : "누르면 발음을 들려줍니다";
+        noteEl.classList.toggle("ready", !isLocked);
+        noteEl.innerHTML = `${ico("volume")} ${isLocked ? "답한 뒤 단어를 누르면 발음" : "단어를 누르면 발음 듣기"}`;
+      };
       syncHint();
       big.onclick = () => { if (!locked()) speak(q.speakAns); };
       big.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); big.click(); } };
-      prompt.appendChild(el("span", "say-note", anyJp ? "🔊 답한 뒤 단어를 누르면 발음" : "🔊 단어를 누르면 발음"));
+      prompt.appendChild(noteEl);
     }
 
-    const reveal = el("div", "reveal inset"); reveal.hidden = true;
-    const next = el("button", "btn pri", o.nextLabel || "다음 ▶"); next.hidden = true; next.onclick = o.onNext;
+    const reveal = el("div", "reveal inset"); reveal.hidden = true; reveal.setAttribute("aria-live", "polite");
+    const next = el("button", "btn pri", o.nextLabel || `다음 ${ico("chevronRight")}`); next.hidden = true; next.onclick = o.onNext;
     function finishAll() {
       if (q.reveal) {
         const it = q.reveal;
         reveal.innerHTML =
-          `<div class="rv-head">${allOk ? "😃 정답" : "🤔 오답"} <span class="rv-front jp say" title="누르면 발음을 들려줍니다">${esc(it.front)}</span></div>` +
+          `<div class="rv-head ${allOk ? "ok" : "bad"}"><span class="rv-status">${ico(allOk ? "check" : "x")} ${allOk ? "정답" : "오답"}</span> <span class="rv-front jp say" title="누르면 발음을 들려줍니다">${esc(it.front)}</span></div>` +
           (it.meaning ? `<div class="mn-big">${esc(it.meaning)}</div>` : "") +
           (it.reading ? `<div class="rd jp">${esc(it.reading)}</div>` : "") +
           (it.ex ? `<div class="ex jp">${esc(it.ex)}</div>` : "") +
-          (!allOk && q.src && q.src.length ? `<div class="rv-src"><span class="lv-label">📍 이 단어가 나오는 단원</span>${srcHtml(q.src)}</div>` : "") +
+          (!allOk && q.src && q.src.length ? `<div class="rv-src"><span class="lv-label">${ico("pin")} 이 단어가 나오는 단원</span>${srcHtml(q.src)}</div>` : "") +
           (q.hint || "");
-        const sp = el("button", "spk", "🔊"); sp.title = "발음 듣기"; sp.onclick = () => speak(it.speak);
+        const sp = el("button", "spk", ico("volume"));
+        sp.type = "button"; sp.title = "발음 듣기"; sp.setAttribute("aria-label", "발음 듣기");
+        sp.onclick = () => speak(it.speak);
         reveal.querySelector(".rv-front").onclick = () => speak(it.speak);
         reveal.appendChild(sp);
         reveal.hidden = false;
@@ -581,12 +652,39 @@
       partsWrap.appendChild(block);
     });
     card.appendChild(partsWrap);
-    const foot = el("div", "qfoot"); foot.appendChild(next);
+    const foot = el("div", "qfoot");
+    const kbdHint = el("span", "kbd-hint", "1~4 선택 · 0 모름 · R 발음 · Enter 다음");
+    foot.append(kbdHint, next);
     card.append(reveal, foot);
     wrap.appendChild(card);
     host.appendChild(wrap);
     // 좁은 화면: 위쪽 메뉴·설정을 지나 문제 카드가 화면 맨 위에 오게 한다
     if (NARROW.matches) wrap.scrollIntoView({ block: "start" });
+
+    // 데스크톱 키보드 단축키: 1~4 보기, 0 모름, R 발음, Enter/Space 다음
+    const onKey = e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key >= "1" && e.key <= "4") {
+        const pending = blocks.find(b => !b.block.classList.contains("answered"));
+        const btn = pending && pending.opts.children[+e.key - 1];
+        if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+      } else if (e.key === "0") {
+        const pending = blocks.find(b => !b.block.classList.contains("answered"));
+        const idkBtn = pending && pending.block.querySelector(".opt.idk");
+        if (idkBtn && !idkBtn.disabled) { e.preventDefault(); idkBtn.click(); }
+      } else if ((e.key === "r" || e.key === "R") && q.speakAns && !locked()) {
+        e.preventDefault();
+        speak(q.speakAns);
+      } else if ((e.key === "Enter" || e.key === " ") && !next.hidden && !next.disabled) {
+        if (e.target && e.target.tagName === "BUTTON" && e.target !== next) return;
+        e.preventDefault();
+        next.click();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    cleanupQuestionKeys = () => document.removeEventListener("keydown", onKey);
   }
   const NARROW = window.matchMedia("(max-width: 900px)");
   // 한자 읽기 보기 "훈독 ひと · 음독 いち"는 훈독·음독을 한 줄씩 나눠 보여 준다
@@ -697,7 +795,9 @@
   function refreshSidebar() {
     if (topNav) {
       topNav.querySelectorAll("button[data-view]").forEach(b => {
-        b.classList.toggle("on", b.dataset.view === curView);
+        const isOn = b.dataset.view === curView;
+        b.classList.toggle("on", isOn);
+        if (isOn) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
         if (b.dataset.view === "review") { const n = srsDue().length; b.querySelector(".tm").innerHTML = n ? `<span class="num due">${n}</span>` : ""; }
         if (b.dataset.view === "today") { const p = todayPlan(), n = p.due.length + p.fresh.length; b.querySelector(".tm").innerHTML = n ? `<span class="num due">${n}</span>` : ""; }
       });
@@ -716,6 +816,7 @@
   function go(view, arg) {
     window.scrollTo(0, 0);
     cancelSpeech();
+    clearQuestionKeys();
     if (stopTimer) { stopTimer(); stopTimer = null; }
     curView = view;
     curDay = view === "day" ? arg : null;
@@ -741,12 +842,10 @@
     app.appendChild(planCard());
 
     const ov = el("div", "card");
-    ov.appendChild(el("h2", null, "학습 현황"));
+    ov.appendChild(el("h2", null, `학습 현황 <span class="small-note num">전체 ${DATA.length}일차 · 상용한자 ${totalCards.toLocaleString()}자</span>`));
     ov.appendChild(el("p", "cap", "매일 '오늘 학습'으로 복습과 새 항목을 풉니다. 일차별 토리파 7단계와 퀴즈는 원하는 일차를 골라 따로 할 수 있습니다. 진도는 이 기기에 저장됩니다."));
     const tiles = el("div", "tiles");
     const tile = (lb, v, lg) => { const t = el("div", "tile"); t.innerHTML = `<div class="lb">${lb}</div><div class="v num">${v}</div>` + (lg ? `<div class="lg">${lg}</div>` : ""); tiles.appendChild(t); };
-    tile("전체 일차", DATA.length, "3개 마당");
-    tile("상용한자", totalCards.toLocaleString() + "<small>자</small>");
     tile("토리파 완료 일차", doneDays, progDays ? `<span class="dl up">진행 중 ${progDays}</span>` : "7단계까지 마친 일차");
     tile("퀴즈 응시 일차", quizVals.length, "최고점 기록 기준");
     tile("퀴즈 평균 최고점", avg != null ? avg + "<small>%</small>" : "—");
@@ -811,6 +910,8 @@
       const seg = el("div", "seg");
       [["toripa", "토리파 암기"], ["quiz", "퀴즈"]].forEach(([k, label]) => {
         const b = el("button", k === lastMode ? "on" : "", label);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(k === lastMode));
         b.onclick = () => { if (lastMode !== k) { lastMode = k; rerender(); } };
         seg.appendChild(b);
       });
@@ -820,12 +921,14 @@
         const sub = el("div", "seg sub");
         [["hanja", "한자"], ["word", "예시·기출 단어"]].forEach(([k, label]) => {
           const b = el("button", k === tpMode ? "on" : "", label);
+          b.type = "button";
+          b.setAttribute("aria-pressed", String(k === tpMode));
           b.onclick = () => { if (tpMode !== k) { LS.set("hz_toripa_mode", k); rerender(); } };
           sub.appendChild(b);
         });
         row1.appendChild(sub);
       }
-      const mk = el("button", "btn ghost sm mock-btn", `⏱ ${pad2(day)}일차 모의 시험`);
+      const mk = el("button", "btn ghost sm mock-btn", `${ico("clock")} ${pad2(day)}일차 모의 시험`);
       mk.onclick = () => { LS.set("hz_mock_scope", "d" + day); go("mock", "d" + day); };
       row1.appendChild(mk);
       bar.appendChild(row1);
@@ -910,7 +1013,7 @@
         const on = tpRandom();
         rnd.className = "chip rnd" + (on ? " on" : "");
         rnd.setAttribute("aria-pressed", on);
-        rnd.innerHTML = `\u{1F500} 랜덤 순서 <span class="num">${on ? "ON" : "OFF"}</span>`;
+        rnd.innerHTML = `${ico("shuffle")} 랜덤 순서 <span class="num">${on ? "ON" : "OFF"}</span>`;
       };
       syncRnd();
       rnd.onclick = () => { setTpRandom(!tpRandom()); syncRnd(); };
@@ -943,7 +1046,7 @@
           `<div class="stx"><div class="t">${esc(s.t)}</div><div class="d">${esc(s.d)}${hint ? ` <em>${esc(hint)}</em>` : ""}</div></div>`;
         if (rz || btn) {
           const bx = el("div", "st-btns");
-          if (rz) { const rb = el("button", "btn sm pri", `이어서 ▶ ${rz.idx + 1}/${rz.items.length}`); rb.onclick = () => runStep(n, true); bx.appendChild(rb); }
+          if (rz) { const rb = el("button", "btn sm pri", `이어서 ${ico("chevronRight")} ${rz.idx + 1}/${rz.items.length}`); rb.onclick = () => runStep(n, true); bx.appendChild(rb); }
           if (btn) bx.appendChild(btn);
           row.appendChild(bx);
         }
@@ -986,10 +1089,13 @@
         host.innerHTML = "";
         const wrap = el("div", "qwrap");
         const head = el("div", "qhead");
-        const back = el("button", "btn ghost sm", "← 단계 목록"); back.onclick = hub;
+        const back = el("button", "btn ghost sm", `${ico("arrowLeft")} 단계 목록`); back.onclick = hub;
         head.append(back, el("span", "qpos num", `${n}단계 · ${i + 1} / ${cfg.items.length}`));
         wrap.appendChild(head);
-        const t = el("div", "track"); t.appendChild(el("i")).style.width = (i / cfg.items.length * 100) + "%"; wrap.appendChild(t);
+        const pct = Math.round(i / cfg.items.length * 100);
+        const t = el("div", "track");
+        t.setAttribute("role", "progressbar"); t.setAttribute("aria-valuemin", "0"); t.setAttribute("aria-valuemax", "100"); t.setAttribute("aria-valuenow", String(pct));
+        t.appendChild(el("i")).style.width = pct + "%"; wrap.appendChild(t);
 
         const card = el("div", "card q");
         card.appendChild(el("div", "qtype", esc(cfg.title) + ` <span class="qtag">${marks(tpState(day, mode), it)}</span>`));
@@ -997,7 +1103,7 @@
         const prompt = el("div", "prompt");
         const big = el("div", "big jp say", esc(it.front)); big.title = "누르면 발음을 들려줍니다";
         prompt.appendChild(big);
-        const spk = el("button", "spk big", "🔊"); spk.title = "발음 듣기";
+        const spk = el("button", "spk big", ico("volume")); spk.type = "button"; spk.title = "발음 듣기"; spk.setAttribute("aria-label", "발음 듣기");
         const cnt = el("div", "tp-cnt num", `듣고 따라 말하기 ${spoke}회 / 4~5회`);
         big.onclick = spk.onclick = () => { speak(it.speak); spoke++; cnt.textContent = `듣고 따라 말하기 ${spoke}회 / 4~5회`; };
         prompt.appendChild(spk);
@@ -1009,7 +1115,7 @@
           (it.ex ? `<div class="ex jp">${esc(it.ex)}</div>` : "");
         card.appendChild(back2);
         const foot = el("div", "qfoot");
-        const nx = el("button", "btn pri", i < cfg.items.length - 1 ? "다음 ▶" : "완료");
+        const nx = el("button", "btn pri", i < cfg.items.length - 1 ? `다음 ${ico("chevronRight")}` : "완료");
         nx.onclick = () => { i++; spoke = 0; if (i < cfg.items.length) { persist(); draw(); } else { st0.run = null; cfg.onDone(); } };
         foot.appendChild(nx); card.appendChild(foot);
         wrap.appendChild(card); host.appendChild(wrap);
@@ -1031,7 +1137,7 @@
         const q = makeQuestion(it, mode, pools);
         if (!q) return advance();
         questionCard(host, q, {
-          head: `${n}단계 · ${i + 1} / ${items.length}`, onBack: hub, backLabel: "← 단계 목록",
+          head: `${n}단계 · ${i + 1} / ${items.length}`, onBack: hub, backLabel: `${ico("arrowLeft")} 단계 목록`,
           progress: i / items.length, tag: marks(st, it), guide: cfg.guide,
           onAnswer: (ok, picks) => {
             trackPicks(picks);
@@ -1039,7 +1145,7 @@
             else if (n === 1 && !srs[itemKey(it, mode)]) srsFirstLook(itemKey(it, mode), true);   // 1단계에서 맞힌 항목: 7일 뒤 확인
           },
           dontKnow: true,
-          nextLabel: i < items.length - 1 ? "다음 ▶" : "완료", onNext: advance
+          nextLabel: i < items.length - 1 ? `다음 ${ico("chevronRight")}` : "완료", onNext: advance
         });
       }
       draw();
@@ -1114,12 +1220,12 @@
       host.innerHTML = "";
       const wrap = el("div", "qwrap");
       const head = el("div", "qhead");
-      const back = el("button", "btn ghost sm", "← 단계 목록"); back.onclick = hub;
+      const back = el("button", "btn ghost sm", `${ico("arrowLeft")} 단계 목록`); back.onclick = hub;
       head.append(back, el("span", "qpos num", `5단계 · 노트 정리 (${items.length}개)`));
       wrap.appendChild(head);
       const card = el("div", "card");
       card.appendChild(el("h2", null, "5단계 · 노트에 적고 뜻 말해보기"));
-      card.appendChild(el("p", "cap", "더블·쓰리체크 단어를 노트에 옮겨 적고, 한 줄씩 뜻을 말해본 뒤 '뜻'을 눌러 확인하세요."));
+      card.appendChild(el("p", "cap", "더블·쓰리체크 단어를 노트에 옮겨 적고, 한 줄씩 뜻을 말해본 뒤 '뜻 보기'를 눌러 확인하세요."));
       const listEl = el("div", "note-list");
       items.forEach(it => {
         const row = el("div", "note-row inset");
@@ -1127,8 +1233,15 @@
         left.innerHTML = `<span class="chk-mark">${marks(st, it)}</span><span class="w jp say" title="누르면 발음을 들려줍니다">${esc(it.front)}</span>` + (it.reading ? ` <span class="fu jp">${esc(it.reading)}</span>` : "");
         left.querySelector(".w").onclick = () => speak(it.speak);
         const mnBox = el("span", "mn-hide", esc(it.meaning || "—"));
-        const mn = el("button", "btn ghost sm", "뜻"); mn.onclick = () => mnBox.classList.toggle("show");
-        const sp = el("button", "spk", "🔊"); sp.title = "발음 듣기"; sp.onclick = () => speak(it.speak);
+        const mn = el("button", "btn ghost sm", "뜻 보기");
+        mn.type = "button";
+        mn.setAttribute("aria-expanded", "false");
+        mn.onclick = () => {
+          const shown = mnBox.classList.toggle("show");
+          mn.setAttribute("aria-expanded", String(shown));
+          mn.textContent = shown ? "뜻 숨기기" : "뜻 보기";
+        };
+        const sp = el("button", "spk", ico("volume")); sp.type = "button"; sp.title = "발음 듣기"; sp.setAttribute("aria-label", "발음 듣기"); sp.onclick = () => speak(it.speak);
         row.append(left, mnBox, mn, sp);
         listEl.appendChild(row);
       });
@@ -1152,7 +1265,7 @@
       r.appendChild(el("div", "score", `${n}단계 완료`));
       r.appendChild(el("div", "pct", esc(msg)));
       const btns = el("div", "result-btns");
-      if (n < 5 && st.phase < 5) { const nxt = el("button", "btn pri", `${st.phase + 1}단계 계속 ▶`); nxt.onclick = () => runStep(st.phase + 1); btns.appendChild(nxt); }
+      if (n < 5 && st.phase < 5) { const nxt = el("button", "btn pri", `${st.phase + 1}단계 계속 ${ico("chevronRight")}`); nxt.onclick = () => runStep(st.phase + 1); btns.appendChild(nxt); }
       if (chk(st, 1).length) { const q = el("button", "btn sec", "체크 단어 퀴즈"); q.onclick = () => tpQuiz(); btns.appendChild(q); }
       const hb = el("button", "btn ghost", "단계 목록"); hb.onclick = hub; btns.appendChild(hb);
       r.appendChild(btns);
@@ -1168,10 +1281,10 @@
       function draw() {
         const q = qs[cur];
         questionCard(host, q, {
-          head: `체크 단어 퀴즈 · ${cur + 1} / ${qs.length} · 점수 ${score}`, onBack: hub, backLabel: "← 단계 목록",
+          head: `체크 단어 퀴즈 · ${cur + 1} / ${qs.length} · 점수 ${score}`, onBack: hub, backLabel: `${ico("arrowLeft")} 단계 목록`,
           progress: cur / qs.length, tag: marks(st, q.it),
           onAnswer: (ok, picks) => { trackPicks(picks); if (ok) score++; else { wrongs.push(q); st.checks[q.it.id] = Math.min((st.checks[q.it.id] || 1) + 1, 3); srsFromItem(q.it, mode); saveTp(); } },
-          nextLabel: cur < qs.length - 1 ? "다음 ▶" : "결과 보기", onNext: () => { cur++; cur < qs.length ? draw() : finish(); }
+          nextLabel: cur < qs.length - 1 ? `다음 ${ico("chevronRight")}` : "결과 보기", onNext: () => { cur++; cur < qs.length ? draw() : finish(); }
         });
       }
       function finish() {
@@ -1269,10 +1382,10 @@
     function draw() {
       const q = questions[cur];
       questionCard(host, q, {
-        head: `${cur + 1} / ${questions.length} · 점수 ${score}`, onBack: setup, backLabel: "← 퀴즈 설정",
+        head: `${cur + 1} / ${questions.length} · 점수 ${score}`, onBack: setup, backLabel: `${ico("arrowLeft")} 퀴즈 설정`,
         progress: cur / questions.length,
         onAnswer: (ok, picks) => { trackPicks(picks); if (ok) score++; else { wrongs.push(q); if (q.entry) srsWrong(q.entry.w); } },
-        nextLabel: cur < questions.length - 1 ? "다음 ▶" : "결과 보기", onNext: () => { cur++; cur < questions.length ? draw() : finish(); }
+        nextLabel: cur < questions.length - 1 ? `다음 ${ico("chevronRight")}` : "결과 보기", onNext: () => { cur++; cur < questions.length ? draw() : finish(); }
       });
     }
     function finish() {
@@ -1317,9 +1430,13 @@
     const seg = el("div", "seg sub");
     ALL_LEVELS.forEach(l => {
       const b = el("button", l === tgt ? "on" : "", l);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(l === tgt));
       b.onclick = () => { if (l !== tgt) { setTarget(l); go("home"); } };
       seg.appendChild(b);
     });
+    const goalLbl = el("label", "lv-label", "목표 완료일");
+    goalLbl.htmlFor = "goalDateInput";
     const inp = el("input", "date-in num");
     inp.type = "date";
     inp.id = "goalDateInput";
@@ -1332,7 +1449,7 @@
         go("home");
       }
     };
-    set.append(el("span", "lv-label", "목표 레벨"), seg, el("span", "lv-label", "목표 완료일"), inp);
+    set.append(el("span", "lv-label", "목표 레벨"), seg, goalLbl, inp);
     card.appendChild(set);
     card.appendChild(el("p", "cap", `목표 레벨을 바꾸면 토리파·퀴즈 레벨 필터가 ${tgt === "N5" ? "N5" : "N5~목표 레벨"}로 맞춰집니다. 목표 완료일을 입력하면 그 일정에 맞춰 하루 새 항목 수를 계산합니다.`));
 
@@ -1344,6 +1461,18 @@
     else if (pl.overCap) msg = `이 속도로는 목표 완료일까지 범위를 다 보지 못합니다. 목표 레벨, 목표 완료일, 하루 새 항목 상한을 조정하세요. (필요: 하루 ${pl.raw}개, 상한 ${pl.cap}개)`;
     else msg = `하루 새 항목 ${pl.m}개씩 보면 학습 범위의 남은 ${pl.remaining}개를 목표 완료일까지 모두 봅니다.`;
     if (pl.due.length > Srs.DUE_BLOCK) msg += ` 복습이 ${pl.due.length}개 밀려 있어 오늘은 새 항목을 내지 않습니다.`;
+
+    const todo = el("div", "plan-today inset");
+    todo.appendChild(el("div", "pt-msg", esc(msg)));
+    const btns = el("div", "pt-btns");
+    const left = pl.due.length + pl.fresh.length;
+    const td = el("button", "btn pri", `${ico("calendar")} 오늘 학습 <span class="num">${left}</span>`); td.onclick = () => go("today");
+    const rv = el("button", "btn ghost sm", `${ico("book")} 복습만 <span class="num">${pl.due.length}</span>`); rv.onclick = () => go("review");
+    const mk = el("button", "btn ghost sm", `${ico("clock")} ${tgt} 모의 시험`); mk.onclick = () => go("mock");
+    btns.append(td, rv, mk);
+    todo.appendChild(btns);
+    card.appendChild(todo);
+
     const lastMock = mockHist.filter(h => h.lvl === tgt).slice(-1)[0];
     const tiles = el("div", "tiles");
     const tile = (lb, v, lg) => { const t = el("div", "tile"); t.innerHTML = `<div class="lb">${lb}</div><div class="v num">${v}</div>` + (lg ? `<div class="lg">${lg}</div>` : ""); tiles.appendChild(t); };
@@ -1358,17 +1487,6 @@
     tile("학습 범위 진행", `${pl.seen}<small>/ ${pl.total}</small>`, `${tgt}: 01~${pad2(lastDay)}일차 · 한 번 이상 본 항목`);
     tile("최근 모의 시험", lastMock ? `${Math.round(lastMock.ok / lastMock.n * 100)}<small>%</small>` : "—", lastMock ? `${esc(mockScope(lastMock.scope).short)} · ${lastMock.ok}/${lastMock.n} · ${fmtTime(lastMock.at)}` : `${tgt} 문자 영역`);
     card.appendChild(tiles);
-
-    const todo = el("div", "plan-today inset");
-    todo.appendChild(el("div", "pt-msg", esc(msg)));
-    const btns = el("div", "pt-btns");
-    const left = pl.due.length + pl.fresh.length;
-    const td = el("button", "btn pri sm", `📅 오늘 학습 <span class="num">${left}</span>`); td.onclick = () => go("today");
-    const rv = el("button", "btn ghost sm", `📝 복습만 <span class="num">${pl.due.length}</span>`); rv.onclick = () => go("review");
-    const mk = el("button", "btn ghost sm", `⏱ ${tgt} 모의 시험`); mk.onclick = () => go("mock");
-    btns.append(td, rv, mk);
-    todo.appendChild(btns);
-    card.appendChild(todo);
 
     const tc = trapChips(traps);
     if (tc) card.appendChild(el("div", "weak", `<span class="lv-label">자주 걸린 함정</span>${tc}`));
@@ -1386,7 +1504,7 @@
         head: `${o.label} · ${cur + 1} / ${qs.length}`, onBack: o.onBack, backLabel: o.backLabel,
         progress: cur / qs.length, dontKnow: o.dontKnow,
         onAnswer: (ok, picks) => { res.push({ q, ok, picks }); trackPicks(picks); if (o.onAnswer) o.onAnswer(q, ok); },
-        nextLabel: cur < qs.length - 1 ? "다음 ▶" : "결과 보기",
+        nextLabel: cur < qs.length - 1 ? `다음 ${ico("chevronRight")}` : "결과 보기",
         onNext: () => { cur++; cur < qs.length ? draw() : end(); }
       });
     }
@@ -1502,7 +1620,8 @@
       questionCard(host, cur.q, {
         head: phase === "main" ? `오늘 학습 · ${i + 1} / ${main.length}${cur.isNew ? " · 새 항목" : ""}` : `오답 노트 · 남은 ${list().length - i}개`,
         guide: showGuide ? "틀린 항목입니다. 맞힐 때까지 계속 다시 나옵니다." : undefined,
-        onBack: () => go("home"), backLabel: "← 개요", progress: i / list().length, dontKnow: true,
+        onBack: () => go("home"), backLabel: `${ico("arrowLeft")} 개요`, progress: i / list().length, dontKnow: true,
+        isRepeat: phase === "repeat",
         tag: cur.isNew ? "NEW" : "",
         onAnswer: (ok, picks) => {
           trackPicks(picks);
@@ -1517,7 +1636,7 @@
           }
           refreshSidebar();
         },
-        nextLabel: "다음 ▶",
+        nextLabel: `다음 ${ico("chevronRight")}`,
         onNext: () => {
           i++;
           if (i < list().length) return draw();
@@ -1579,7 +1698,7 @@
     }
     const qs = shuffle(due).slice(0, 30).map(questionFor).filter(Boolean);
     runSession(host, qs, {
-      label: "복습", onBack: () => go("home"), backLabel: "← 개요", dontKnow: true,
+      label: "복습", onBack: () => go("home"), backLabel: `${ico("arrowLeft")} 개요`, dontKnow: true,
       onAnswer: (q, ok) => { srsAnswer(q.key, ok); refreshSidebar(); },
       onFinish: (res, rest) => sessionResult(host, res, rest, {
         note: "맞힌 단어는 다음 복습까지 간격이 늘어납니다(1일 → 3일 → 7일 → 14일 → 30일 → 60일). 틀린 단어는 10분 뒤에 다시 나옵니다.",
@@ -1631,7 +1750,10 @@
       const c = el("div", "card");
       c.appendChild(el("h2", null, `문자 영역 모의 시험 <span class="small-note">목표 레벨 ${tgt} · 개요에서 변경</span>`));
       const row = el("div", "plan-set");
+      const selLbl = el("label", "lv-label", "출제 범위");
+      selLbl.htmlFor = "mockScopeSelect";
       const selEl = el("select", "date-in");
+      selEl.id = "mockScopeSelect";
       const opt = (v, t) => { const o = el("option", null, esc(t)); o.value = v; if (v === sc.key) o.selected = true; return o; };
       selEl.appendChild(opt("all", `목표 레벨 전체 (${tgt} 기출 단어)`));
       const g1 = el("optgroup"); g1.label = "마당별";
@@ -1640,7 +1762,7 @@
       DATA.forEach(d => g2.appendChild(opt("d" + d.day, `${pad2(d.day)}일차 · ${d.category}`)));
       selEl.append(g1, g2);
       selEl.onchange = () => { LS.set("hz_mock_scope", selEl.value); renderMock(selEl.value); };
-      row.append(el("span", "lv-label", "출제 범위"), selEl);
+      row.append(selLbl, selEl);
       c.appendChild(row);
       c.appendChild(el("p", "cap",
         `실제 시험처럼 漢字読み ${spec.yomi}문제${spec.hyoki ? `, 表記 ${spec.hyoki}문제` : ""} 순서로 출제합니다. ` +
@@ -1680,14 +1802,14 @@
 
       let left = qs.length * SEC_PER_Q, sess = null;
       const badge = el("span", "badge timer num");
-      const paint = () => { badge.textContent = `⏱ ${Math.floor(left / 60)}:${pad2(left % 60)}`; badge.classList.toggle("low", left <= 30); };
+      const paint = () => { badge.innerHTML = `${ico("clock")} ${Math.floor(left / 60)}:${pad2(left % 60)}`; badge.classList.toggle("low", left <= 30); };
       paint();
       setTitle(title, badge);
       const tid = setInterval(() => { left--; paint(); if (left <= 0) { stop(); if (sess) sess.end(); } }, 1000);
       const stop = () => { clearInterval(tid); stopTimer = null; };
       stopTimer = stop;
       sess = runSession(host, qs, {
-        label: "모의 시험", backLabel: "← 그만두기",
+        label: "모의 시험", backLabel: `${ico("arrowLeft")} 그만두기`,
         onBack: () => { if (confirm("시험을 그만두고 설정 화면으로 돌아갈까요? 기록은 남지 않습니다.")) { stop(); setup(); } },
         onAnswer: (q, ok) => { if (!ok) srsWrong(q.entry.w); },
         onFinish: (res, rest) => {
@@ -1757,12 +1879,12 @@
   document.getElementById("resetBtn").onclick = resetProgress;
   impFile.onchange = () => { if (impFile.files[0]) importProgress(impFile.files[0]); impFile.value = ""; };
   renderBackupStatus();
-  // 좁은 화면: 설정 영역은 접어 두고 "⚙ 설정" 버튼으로 펼친다(넓은 화면에서는 버튼이 숨겨지고 항상 펼쳐 보임)
+  // 좁은 화면: 설정 영역은 접어 두고 "설정" 버튼으로 펼친다(넓은 화면에서는 버튼이 숨겨지고 항상 펼쳐 보임)
   const sideTools = document.getElementById("sideTools"), setToggle = document.getElementById("setToggle");
   setToggle.onclick = () => {
     const open = sideTools.classList.toggle("collapsed") === false;
     setToggle.setAttribute("aria-expanded", String(open));
-    setToggle.textContent = open ? "⚙ 설정 닫기" : "⚙ 설정";
+    setToggle.innerHTML = `${ico("settings")} ${open ? "설정 닫기" : "설정"}`;
   };
   const capInput = document.getElementById("capInput");
   const capApplyBtn = document.getElementById("capApplyBtn");

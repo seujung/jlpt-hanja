@@ -16,9 +16,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css?v=202612011710">
+<link rel="stylesheet" href="styles.css?v=202612082215">
 </head>
 <body>
+<a class="skip-link" href="#app">본문으로 바로가기</a>
 <div class="shell" id="shell">
   <header class="topbar">
     <div class="topbar-left">
@@ -29,7 +30,8 @@
       <nav class="top-nav" id="topNav" aria-label="주요 메뉴"></nav>
     </div>
     <div class="topbar-right">
-      <button class="icon-btn side-toggle" id="sideToggle" type="button" title="사이드바 접기/펼치기" aria-expanded="true" aria-controls="side">☰</button>
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" title="다크 모드로 전환" aria-label="다크 모드로 전환" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="icon-btn side-toggle" id="sideToggle" type="button" title="사이드바 접기/펼치기" aria-label="사이드바 접기/펼치기" aria-expanded="true" aria-controls="side"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
     </div>
   </header>
   <div class="workspace">
@@ -39,7 +41,7 @@
       </div>
       <nav class="nav days" id="dayNav" aria-label="일차 목록"></nav>
       <div class="side-tools collapsed" id="sideTools">
-        <button class="btn ghost sm set-toggle" id="setToggle" type="button" aria-expanded="false" aria-controls="sideTools">⚙ 설정</button>
+        <button class="btn ghost sm set-toggle" id="setToggle" type="button" aria-expanded="false" aria-controls="sideTools"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 설정</button>
         <span class="nav-label">설정</span>
         <label class="field">음성 <select id="voiceSelect"></select></label>
         <div class="field cap-field">
@@ -48,9 +50,9 @@
           <button class="btn pri sm" id="capApplyBtn" type="button">적용</button>
         </div>
         <div class="tool-btns">
-          <button class="btn ghost sm" id="expBtn">☁ iCloud에 저장</button>
-          <button class="btn ghost sm" id="impBtn">☁ iCloud에서 불러오기</button>
-          <button class="btn ghost sm danger" id="resetBtn">🗑 진도 초기화</button>
+          <button class="btn ghost sm" id="expBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="M12 12v5"/><path d="m9.5 14.5 2.5-2.5 2.5 2.5"/></svg> iCloud에 저장</button>
+          <button class="btn ghost sm" id="impBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="M12 12v5"/><path d="m9.5 14.5 2.5 2.5 2.5-2.5"/></svg> iCloud에서 불러오기</button>
+          <button class="btn ghost sm danger" id="resetBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> 진도 초기화</button>
           <input type="file" id="impFile" accept="application/json,.json" hidden>
         </div>
         <div class="backup-status" id="backupStatus" title="공유 화면에서 '파일에 저장' → iCloud Drive를 고르십시오"></div>
@@ -59,16 +61,16 @@
     </aside>
     <main class="main">
       <div class="main-top">
-        <h2 id="pageTitle">개요</h2>
+        <h1 id="pageTitle">개요</h1>
         <div class="top-right" id="topRight"></div>
       </div>
       <div class="content" id="app"></div>
     </main>
   </div>
 </div>
-<script src="data/hanja.js?v=202612011710"></script>
-<script src="progress-file.js?v=202612011710"></script>
-<script src="srs-core.js?v=202612011710"></script>
-<script src="app.js?v=202612011710"></script>
+<script src="data/hanja.js?v=202612082215"></script>
+<script src="progress-file.js?v=202612082215"></script>
+<script src="srs-core.js?v=202612082215"></script>
+<script src="app.js?v=202612082215"></script>
 </body>
 </html>
